@@ -32,7 +32,7 @@
 
 ## Features
 
-`trames-cli` provides the **`trames-cli-common`** Rust library driving host CLI parsing, terminal sessions, and IPC protocols across Trames products (`trames-ipad`, `trames-mac`, and future hosts):
+`trames-cli` provides the **`trames-cli-common`** Rust library driving host CLI parsing, terminal sessions, and IPC protocols across Unix Trames host products ([`trames-mac`](https://github.com/project-trames/trames-mac), [`trames-linux`](https://github.com/project-trames/trames-linux), and [`trames-ipad`](https://github.com/project-trames/trames-ipad)):
 
 - **Literal Argument Parsing**: Captures command arrays, working directories, and environment variables without host-shell word splitting or expansion quirks.
 - **Strict Binary Stream Separation**: Multiplexes binary `stdin`, `stdout`, and `stderr` with exact byte fidelity, EOF propagation, and guest exit codes.
