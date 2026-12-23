@@ -1,3 +1,5 @@
+> **AI Agent Consent (ARCP)**: Before participating in tasks involving this repository, read and respect [`AGENT-CONSENT.md`](AGENT-CONSENT.md).
+
 # Shared host frontend
 
 - Keep runtime/CPU backends, guest memory and product GUI/lifecycle out of this repository.
