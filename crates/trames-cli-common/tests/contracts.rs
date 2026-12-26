@@ -109,6 +109,36 @@ fn existing_exec_wire_preserves_binary_streams_exit_code_and_programmatic_signal
     std::fs::remove_file(socket).unwrap();
 }
 #[test]
+fn admitted_connection_continues_at_the_first_frame() {
+    let (client, mut server) = UnixStream::pair().unwrap();
+    let (input, writer) = UnixStream::pair().unwrap();
+    drop(writer);
+    let worker = std::thread::spawn(move || {
+        let mut header = [0; 5];
+        server.read_exact(&mut header).unwrap();
+        assert_eq!(header, [1, 0, 0, 0, 0]);
+        frame(&mut server, 1, &[0, 0xff, 10]);
+        frame(&mut server, 2, b"error");
+        frame(&mut server, 3, &15i32.to_be_bytes());
+    });
+    let mut stdout = vec![];
+    let mut stderr = vec![];
+    let code = exec::relay(
+        client,
+        &Request::default(),
+        input,
+        &mut stdout,
+        &mut stderr,
+        Some(Instant::now() + Duration::from_secs(5)),
+        None,
+    )
+    .unwrap();
+    assert_eq!(code, 143);
+    assert_eq!(stdout, [0, 255, 10]);
+    assert_eq!(stderr, b"error");
+    worker.join().unwrap();
+}
+#[test]
 fn raw_mode_restores_the_retained_terminal_after_original_fd_closes() {
     let (mut master, mut slave) = (-1, -1);
     assert_eq!(

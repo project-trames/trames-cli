@@ -105,7 +105,7 @@ pub fn run_interactive_streams_deadline(
 fn run_inner(
     console: &Path,
     request: Request,
-    mut input: impl Read + AsRawFd,
+    input: impl Read + AsRawFd,
     stdout: &mut impl Write,
     stderr: &mut impl Write,
     deadline: Option<std::time::Instant>,
@@ -120,6 +120,21 @@ fn run_inner(
     socket.write_all(MAGIC)?;
     socket.write_all(&(bytes.len() as u32).to_be_bytes())?;
     socket.write_all(&bytes)?;
+    relay(socket, &request, input, stdout, stderr, deadline, signals)
+}
+
+/// Continue an admitted exec connection using the existing framing, I/O and
+/// signal ownership. Embeddings with an extra launch handshake consume its
+/// acknowledgement first. No second request header is sent.
+pub fn relay(
+    mut socket: UnixStream,
+    request: &Request,
+    mut input: impl Read + AsRawFd,
+    stdout: &mut impl Write,
+    stderr: &mut impl Write,
+    deadline: Option<std::time::Instant>,
+    signals: Option<&crate::signals::Signals>,
+) -> io::Result<u8> {
     let _raw = crate::terminal::RawTerminal::enter(request.tty)?;
     socket.set_nonblocking(true)?;
     let mut outgoing = VecDeque::new();
